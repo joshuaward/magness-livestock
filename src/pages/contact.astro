@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getStaffContacts, getBusinessInfo } from '../lib/contact';
+
+const staff = await getStaffContacts();
+const info = await getBusinessInfo();
+---
+<BaseLayout
+  title="Contact Us | Magness Livestock"
+  description="Phone, fax, and staff contact information for Magness Livestock sale barn in Huron, South Dakota."
+>
+  <h1>Contact Information</h1>
+  <p><strong>Office:</strong> {info.office_phone}</p>
+  <p><strong>Toll-free:</strong> {info.toll_free_phone}</p>
+  <p><strong>Fax:</strong> {info.fax}</p>
+  <p><strong>Mailing Address:</strong> {info.mailing_address}</p>
+  <p><strong>Hay Auction Site:</strong> {info.hay_auction_address}</p>
+
+  <h2>Staff</h2>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Role</th><th>Phone</th></tr>
+    </thead>
+    <tbody>
+      {staff.map((person) => (
+        <tr>
+          <td>{person.name}</td>
+          <td>{person.role}</td>
+          <td>{person.phone}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</BaseLayout>
