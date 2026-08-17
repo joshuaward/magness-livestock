@@ -1,0 +1,173 @@
+---
+interface Props {
+  searchPlaceholder?: string;
+  showDateRange?: boolean;
+  showClassFilter?: boolean;
+}
+
+const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter = false } = Astro.props;
+---
+<div class="filter-bar" data-filter-bar>
+  <div class="filter-row">
+    <label class="field search-field">
+      <span class="field-label">Search</span>
+      <input type="search" data-filter-search placeholder={searchPlaceholder} />
+    </label>
+    {showClassFilter && (
+      <label class="field">
+        <span class="field-label">Class</span>
+        <select data-filter-class>
+          <option value="">All</option>
+          <option value="str">Steers</option>
+          <option value="hfr">Heifers</option>
+        </select>
+      </label>
+    )}
+    {showDateRange && (
+      <>
+        <label class="field">
+          <span class="field-label">From</span>
+          <input type="date" data-filter-from />
+        </label>
+        <label class="field">
+          <span class="field-label">To</span>
+          <input type="date" data-filter-to />
+        </label>
+      </>
+    )}
+    <button type="button" class="clear-btn" data-filter-clear>Clear</button>
+  </div>
+  <p class="filter-count" data-filter-count aria-live="polite"></p>
+</div>
+
+<script>
+  function initFilterBar(bar: HTMLElement) {
+    const root = bar.closest('main') ?? document.body;
+    const searchInput = bar.querySelector<HTMLInputElement>('[data-filter-search]');
+    const classSelect = bar.querySelector<HTMLSelectElement>('[data-filter-class]');
+    const fromInput = bar.querySelector<HTMLInputElement>('[data-filter-from]');
+    const toInput = bar.querySelector<HTMLInputElement>('[data-filter-to]');
+    const clearBtn = bar.querySelector<HTMLButtonElement>('[data-filter-clear]');
+    const countEl = bar.querySelector<HTMLElement>('[data-filter-count]');
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('section[data-date]'));
+
+    function apply() {
+      const q = (searchInput?.value ?? '').trim().toLowerCase();
+      const cls = classSelect?.value ?? '';
+      const from = fromInput?.value ?? '';
+      const to = toInput?.value ?? '';
+      let visibleRows = 0;
+      let visibleSections = 0;
+
+      for (const section of sections) {
+        const date = section.getAttribute('data-date') ?? '';
+        const inRange = (!from || date >= from) && (!to || date <= to);
+        let sectionHasVisible = false;
+
+        const rows = section.querySelectorAll<HTMLElement>('tbody tr');
+        for (const row of rows) {
+          const text = row.getAttribute('data-search') ?? '';
+          const rowClass = row.getAttribute('data-class') ?? '';
+          const matchesQuery = !q || text.includes(q);
+          const matchesClass = !cls || rowClass === cls;
+          const show = inRange && matchesQuery && matchesClass;
+          row.hidden = !show;
+          if (show) {
+            sectionHasVisible = true;
+            visibleRows++;
+          }
+        }
+
+        section.hidden = !inRange || !sectionHasVisible;
+        if (!section.hidden) visibleSections++;
+      }
+
+      if (countEl) {
+        countEl.textContent =
+          visibleRows === 0
+            ? 'No results — try a different search, class, or date range.'
+            : `Showing ${visibleRows} result${visibleRows === 1 ? '' : 's'} across ${visibleSections} sale date${visibleSections === 1 ? '' : 's'}.`;
+      }
+    }
+
+    searchInput?.addEventListener('input', apply);
+    classSelect?.addEventListener('change', apply);
+    fromInput?.addEventListener('change', apply);
+    toInput?.addEventListener('change', apply);
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      if (classSelect) classSelect.value = '';
+      if (fromInput) fromInput.value = '';
+      if (toInput) toInput.value = '';
+      apply();
+    });
+
+    apply();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-filter-bar]').forEach(initFilterBar);
+</script>
+
+<style>
+  .filter-bar {
+    background: var(--paper-raised);
+    border: 1px solid var(--iron-light);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    align-items: end;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .field-label {
+    font-family: var(--font-data);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.72rem;
+    color: var(--iron);
+  }
+
+  .search-field { flex: 1 1 220px; }
+
+  input, select {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--iron-light);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .clear-btn {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.9rem;
+    background: transparent;
+    border: 1px solid var(--iron);
+    color: var(--iron);
+    border-radius: 4px;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    height: fit-content;
+  }
+  .clear-btn:hover { border-color: var(--rust); color: var(--rust); }
+
+  .filter-count {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--iron);
+  }
+</style>

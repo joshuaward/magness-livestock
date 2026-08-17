@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchFilter from '../components/SearchFilter.astro';
 import { getHayResults } from '../lib/hayAuction';
 import { getBusinessInfo } from '../lib/contact';
 
@@ -25,8 +26,10 @@ for (const r of results) {
   <p class="intro">{info.hay_auction_terms}</p>
   <p class="intro">{info.hay_auction_contact_note}</p>
 
+  <SearchFilter searchPlaceholder="Search hay type, e.g. alfalfa" />
+
   {dates.map((date) => (
-    <section>
+    <section data-date={date}>
       <h2>{date}</h2>
       <div class="board board-scroll">
         <table>
@@ -40,7 +43,7 @@ for (const r of results) {
           </thead>
           <tbody>
             {byDate.get(date)!.map((r) => (
-              <tr>
+              <tr data-search={`${r.hayType} ${r.notes}`.toLowerCase()}>
                 <td class="num">{r.quantity} {r.quantityUnit}{r.quantity !== 1 ? 's' : ''}</td>
                 <td>{r.hayType}</td>
                 <td class="num">

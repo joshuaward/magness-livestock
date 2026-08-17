@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchFilter from '../components/SearchFilter.astro';
 import { getSaleReports, getSaleLots } from '../lib/saleReports';
 
 const reports = await getSaleReports();
@@ -22,6 +23,13 @@ for (const l of lots) {
   existing.push(l);
   lotsByDate.set(l.saleDate, existing);
 }
+
+function classKey(lotClass: string) {
+  const c = lotClass.toLowerCase();
+  if (c.startsWith('str')) return 'str';
+  if (c.startsWith('hfr')) return 'hfr';
+  return '';
+}
 ---
 <BaseLayout
   title="Sale Reports | Magness Livestock"
@@ -29,10 +37,15 @@ for (const l of lots) {
 >
   <span class="eyebrow">Market report</span>
   <h1>Sale Reports</h1>
-  <p class="intro">Prices by category from each weekly sale, most recent first. Individual feeder-lot results follow where available.</p>
+  <p class="intro">Prices by category from each weekly sale, most recent first. Individual feeder-lot results follow where available. Search by category, class, or color, and narrow by date or steer/heifer class below.</p>
+
+  <SearchFilter
+    searchPlaceholder="Search category, color, e.g. Fat Cows or blk"
+    showClassFilter={true}
+  />
 
   {dates.map((date) => (
-    <section>
+    <section data-date={date}>
       <h2>{date}</h2>
       {reportsByDate.has(date) && (
         <div class="board board-scroll">
@@ -47,7 +60,7 @@ for (const l of lots) {
             </thead>
             <tbody>
               {reportsByDate.get(date)!.map((r) => (
-                <tr>
+                <tr data-search={`${r.category} ${r.priceDisplay} ${r.unit} ${r.notes}`.toLowerCase()}>
                   <td>{r.category}</td>
                   <td class="num">{r.priceDisplay}</td>
                   <td>{r.unit}</td>
@@ -71,7 +84,10 @@ for (const l of lots) {
             </thead>
             <tbody>
               {lotsByDate.get(date)!.map((l) => (
-                <tr>
+                <tr
+                  data-search={`${l.lotClass} ${l.color} ${l.notes}`.toLowerCase()}
+                  data-class={classKey(l.lotClass)}
+                >
                   <td>{l.lotClass}</td>
                   <td class="num">{l.weight ?? '—'}</td>
                   <td>{l.color}</td>
