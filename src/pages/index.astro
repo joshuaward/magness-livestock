@@ -9,6 +9,8 @@ const base = import.meta.env.BASE_URL;
 
 const recurring = schedule.filter((s) => s.recurrence);
 const upcoming = schedule.filter((s) => s.saleDate);
+const recurringHaveNotes = recurring.some((s) => s.notes.trim() !== '');
+const upcomingHaveNotes = upcoming.some((s) => s.notes.trim() !== '');
 ---
 <BaseLayout
   title="Magness Livestock | Huron, SD Cattle & Hay Auction"
@@ -31,11 +33,18 @@ const upcoming = schedule.filter((s) => s.saleDate);
     <h2>Sale Schedule</h2>
     <div class="board board-scroll">
       <table>
+        <colgroup>
+          <col style={{ width: recurringHaveNotes ? '25%' : '30%' }} />
+          <col style={{ width: recurringHaveNotes ? '25%' : '30%' }} />
+          <col style={{ width: recurringHaveNotes ? '25%' : '40%' }} />
+          {recurringHaveNotes && <col style="width: 25%;" />}
+        </colgroup>
         <thead>
           <tr>
             <th>Sale</th>
             <th>When</th>
             <th>Location</th>
+            {recurringHaveNotes && <th>Notes</th>}
           </tr>
         </thead>
         <tbody>
@@ -44,6 +53,7 @@ const upcoming = schedule.filter((s) => s.saleDate);
               <td>{s.saleName}</td>
               <td>{s.recurrence}{s.time ? `, ${s.time}` : ''}</td>
               <td>{s.location}</td>
+              {recurringHaveNotes && <td>{s.notes || '—'}</td>}
             </tr>
           ))}
         </tbody>
@@ -56,11 +66,18 @@ const upcoming = schedule.filter((s) => s.saleDate);
       <h2>Upcoming Sale Dates</h2>
       <div class="board board-scroll">
         <table>
+          <colgroup>
+            <col style={{ width: upcomingHaveNotes ? '30%' : '35%' }} />
+            <col style={{ width: upcomingHaveNotes ? '20%' : '25%' }} />
+            <col style={{ width: upcomingHaveNotes ? '25%' : '40%' }} />
+            {upcomingHaveNotes && <col style="width: 25%;" />}
+          </colgroup>
           <thead>
             <tr>
               <th>Sale</th>
               <th>Date</th>
               <th>Location</th>
+              {upcomingHaveNotes && <th>Notes</th>}
             </tr>
           </thead>
           <tbody>
@@ -69,6 +86,7 @@ const upcoming = schedule.filter((s) => s.saleDate);
                 <td>{s.saleName}</td>
                 <td class="num">{s.saleDate}</td>
                 <td>{s.location}</td>
+                {upcomingHaveNotes && <td>{s.notes || '—'}</td>}
               </tr>
             ))}
           </tbody>

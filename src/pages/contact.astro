@@ -4,6 +4,7 @@ import { getStaffContacts, getBusinessInfo } from '../lib/contact';
 
 const staff = await getStaffContacts();
 const info = await getBusinessInfo();
+const staffHaveNotes = staff.some((person) => person.notes.trim() !== '');
 ---
 <BaseLayout
   title="Contact Us | Magness Livestock"
@@ -29,12 +30,16 @@ const info = await getBusinessInfo();
     <div class="board board-scroll">
       <table>
         <colgroup>
-          <col style="width: 35%;" />
-          <col style="width: 30%;" />
-          <col style="width: 35%;" />
+          <col style={{ width: staffHaveNotes ? '28%' : '35%' }} />
+          <col style={{ width: staffHaveNotes ? '25%' : '30%' }} />
+          <col style={{ width: staffHaveNotes ? '27%' : '35%' }} />
+          {staffHaveNotes && <col style="width: 20%;" />}
         </colgroup>
         <thead>
-          <tr><th>Name</th><th>Role</th><th>Phone</th></tr>
+          <tr>
+            <th>Name</th><th>Role</th><th>Phone</th>
+            {staffHaveNotes && <th>Notes</th>}
+          </tr>
         </thead>
         <tbody>
           {staff.map((person) => (
@@ -42,6 +47,7 @@ const info = await getBusinessInfo();
               <td>{person.name}</td>
               <td>{person.role}</td>
               <td><a href={`tel:${person.phone}`}>{person.phone}</a></td>
+              {staffHaveNotes && <td>{person.notes || '—'}</td>}
             </tr>
           ))}
         </tbody>

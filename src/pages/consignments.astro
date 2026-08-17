@@ -6,6 +6,8 @@ const schedule = await getSaleSchedule();
 const lots = await getConsignmentLots();
 
 const upcoming = schedule.filter((s) => s.saleDate);
+const upcomingHaveNotes = upcoming.some((s) => s.notes.trim() !== '');
+const lotsHaveNotes = lots.some((l) => l.notes.trim() !== '');
 ---
 <BaseLayout
   title="Consignments | Magness Livestock"
@@ -19,17 +21,22 @@ const upcoming = schedule.filter((s) => s.saleDate);
     <div class="board board-scroll">
       <table>
         <colgroup>
-          <col style="width: 60%;" />
-          <col style="width: 40%;" />
+          <col style={{ width: upcomingHaveNotes ? '45%' : '60%' }} />
+          <col style={{ width: upcomingHaveNotes ? '30%' : '40%' }} />
+          {upcomingHaveNotes && <col style="width: 25%;" />}
         </colgroup>
         <thead>
-          <tr><th>Sale</th><th class="num">Date</th></tr>
+          <tr>
+            <th>Sale</th><th class="num">Date</th>
+            {upcomingHaveNotes && <th>Notes</th>}
+          </tr>
         </thead>
         <tbody>
           {upcoming.map((s) => (
             <tr>
               <td>{s.saleName}</td>
               <td class="num">{s.saleDate}</td>
+              {upcomingHaveNotes && <td>{s.notes || '—'}</td>}
             </tr>
           ))}
         </tbody>
@@ -43,12 +50,13 @@ const upcoming = schedule.filter((s) => s.saleDate);
       <div class="board board-scroll">
         <table>
           <colgroup>
-            <col style="width: 15%;" />
-            <col style="width: 20%;" />
-            <col style="width: 12%;" />
-            <col style="width: 15%;" />
-            <col style="width: 18%;" />
-            <col style="width: 20%;" />
+            <col style={{ width: lotsHaveNotes ? '12%' : '15%' }} />
+            <col style={{ width: lotsHaveNotes ? '16%' : '20%' }} />
+            <col style={{ width: lotsHaveNotes ? '10%' : '12%' }} />
+            <col style={{ width: lotsHaveNotes ? '12%' : '15%' }} />
+            <col style={{ width: lotsHaveNotes ? '15%' : '18%' }} />
+            <col style={{ width: lotsHaveNotes ? '15%' : '20%' }} />
+            {lotsHaveNotes && <col style="width: 20%;" />}
           </colgroup>
           <thead>
             <tr>
@@ -58,6 +66,7 @@ const upcoming = schedule.filter((s) => s.saleDate);
               <th>Class</th>
               <th>Color</th>
               <th class="num">Weight</th>
+              {lotsHaveNotes && <th>Notes</th>}
             </tr>
           </thead>
           <tbody>
@@ -69,6 +78,7 @@ const upcoming = schedule.filter((s) => s.saleDate);
                 <td>{l.lotClass}</td>
                 <td>{l.color}</td>
                 <td class="num">{l.weightRange}</td>
+                {lotsHaveNotes && <td>{l.notes || '—'}</td>}
               </tr>
             ))}
           </tbody>

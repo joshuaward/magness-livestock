@@ -14,6 +14,8 @@ for (const r of results) {
   existing.push(r);
   byDate.set(r.saleDate, existing);
 }
+
+const resultsHaveNotes = results.some((r) => r.notes.trim() !== '');
 ---
 <BaseLayout
   title="Hay Auction | Magness Livestock"
@@ -34,12 +36,16 @@ for (const r of results) {
       <div class="board board-scroll">
         <table>
           <colgroup>
-            <col style="width: 20%;" />
-            <col style="width: 50%;" />
-            <col style="width: 30%;" />
+            <col style={{ width: resultsHaveNotes ? '15%' : '20%' }} />
+            <col style={{ width: resultsHaveNotes ? '35%' : '50%' }} />
+            <col style={{ width: resultsHaveNotes ? '25%' : '30%' }} />
+            {resultsHaveNotes && <col style="width: 25%;" />}
           </colgroup>
           <thead>
-            <tr><th class="num">Qty</th><th>Type</th><th class="num">Price</th></tr>
+            <tr>
+              <th class="num">Qty</th><th>Type</th><th class="num">Price</th>
+              {resultsHaveNotes && <th>Notes</th>}
+            </tr>
           </thead>
           <tbody>
             {byDate.get(date)!.map((r) => (
@@ -53,6 +59,7 @@ for (const r of results) {
                       ? `$${r.priceHigh}/${r.priceUnit}`
                       : `$${r.priceLow ?? '—'}-$${r.priceHigh ?? '—'}/${r.priceUnit}`}
                 </td>
+                {resultsHaveNotes && <td>{r.notes || '—'}</td>}
               </tr>
             ))}
           </tbody>
