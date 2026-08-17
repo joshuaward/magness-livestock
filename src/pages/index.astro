@@ -6,32 +6,115 @@ import { getBusinessInfo } from '../lib/contact';
 const schedule = await getSaleSchedule();
 const info = await getBusinessInfo();
 const base = import.meta.env.BASE_URL;
+
+const recurring = schedule.filter((s) => s.recurrence);
+const upcoming = schedule.filter((s) => s.saleDate);
 ---
 <BaseLayout
   title="Magness Livestock | Huron, SD Cattle & Hay Auction"
   description="Weekly cattle and hay auctions at Magness Livestock in Huron, South Dakota. Sale times, prices, and consignment listings."
 >
-  <h1>Magness Livestock</h1>
-  <p>{info.mailing_address} &middot; {info.office_phone}</p>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Huron, South Dakota &middot; Est. sale barn</span>
+      <h1>Cattle and hay, sold every week, straight up.</h1>
+      <p class="lede">{info.mailing_address} &middot; <a href={`tel:${info.office_phone}`}>{info.office_phone}</a></p>
+      <div class="hero-actions">
+        <a class="btn" href={`${base}sale-reports`}>View sale reports</a>
+        <a class="btn btn-outline" href={info.cattleusa_url} target="_blank" rel="noopener">{info.cattleusa_cta}</a>
+      </div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Cattle at a South Dakota ranch fence line"></div>
+  </section>
 
-  <h2>Sale Schedule</h2>
-  <ul>
-    {schedule.map((s) => (
-      <li>
-        <strong>{s.saleName}</strong>
-        {s.recurrence && ` — ${s.recurrence}`}
-        {s.saleDate && ` — ${s.saleDate}`}
-        {s.time && `, ${s.time}`}
-        {s.location && ` (${s.location})`}
-      </li>
-    ))}
-  </ul>
+  <section>
+    <h2>Sale Schedule</h2>
+    <div class="board board-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Sale</th>
+            <th>When</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recurring.map((s) => (
+            <tr>
+              <td>{s.saleName}</td>
+              <td>{s.recurrence}{s.time ? `, ${s.time}` : ''}</td>
+              <td>{s.location}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-  <p>
-    <a href={info.cattleusa_url} target="_blank" rel="noopener">
-      {info.cattleusa_cta}
-    </a>
-  </p>
-
-  <p><a href={`${base}sale-reports`}>View recent sale reports &rarr;</a></p>
+  {upcoming.length > 0 && (
+    <section>
+      <h2>Upcoming Sale Dates</h2>
+      <div class="board board-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Sale</th>
+              <th>Date</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            {upcoming.map((s) => (
+              <tr>
+                <td>{s.saleName}</td>
+                <td class="num">{s.saleDate}</td>
+                <td>{s.location}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
 </BaseLayout>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 2.5rem 0 1rem;
+  }
+
+  .lede { font-size: 1.05rem; color: var(--iron); }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--barn);
+    color: var(--barn);
+  }
+  .btn-outline:hover { background: var(--barn); color: var(--paper-raised); }
+
+  .hero-art {
+    background-image: url('https://images.unsplash.com/reserve/tv3te4tNQsugPmYU4Aj7_KS_CattleFence.jpg?q=80&w=1400&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center 60%;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(28, 26, 22, 0.18);
+  }
+
+  @media (min-width: 800px) {
+    .hero {
+      grid-template-columns: 1.1fr 1fr;
+      padding: 3.5rem 0 1.5rem;
+    }
+  }
+</style>

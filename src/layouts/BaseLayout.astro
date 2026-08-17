@@ -17,6 +17,12 @@ const { title, description } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={Astro.url.href} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <Nav />
@@ -25,29 +31,143 @@ const { title, description } = Astro.props;
     </main>
     <Footer />
     <style is:global>
+      :root {
+        --ink: #1c1a16;
+        --paper: #efe9dc;
+        --paper-raised: #f7f3ea;
+        --barn: #2b3a2e;
+        --barn-dark: #1e2921;
+        --rust: #a8451f;
+        --straw: #c89b3c;
+        --iron: #5b564a;
+        --iron-light: #d8d0bd;
+        --font-display: 'Zilla Slab', Georgia, serif;
+        --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+        --font-data: 'IBM Plex Mono', 'Courier New', monospace;
+      }
+
       * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
       body {
         margin: 0;
-        font-family: system-ui, sans-serif;
-        background: #ffffff;
-        color: #1a1a1a;
+        font-family: var(--font-body);
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.5;
       }
+
       main {
-        padding: 1rem;
-        max-width: 900px;
+        max-width: 1080px;
         margin: 0 auto;
+        padding: 0 1.25rem 3rem;
       }
+
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.15;
+        margin: 0 0 0.6em;
+      }
+
+      h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+      h2 {
+        font-size: clamp(1.4rem, 3vw, 1.85rem);
+        color: var(--barn);
+        border-bottom: 2px solid var(--iron-light);
+        padding-bottom: 0.4rem;
+        margin-top: 2.5rem;
+      }
+
+      p { margin: 0 0 1em; }
+
+      a { color: var(--rust); }
+      a:hover { color: var(--barn); }
+      a:focus-visible, button:focus-visible {
+        outline: 3px solid var(--straw);
+        outline-offset: 2px;
+      }
+
+      section:first-of-type h2 { margin-top: 1.5rem; }
+
+      /* Auction board: the site's recurring data-table treatment */
+      .board {
+        border: 1px solid var(--iron-light);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--paper-raised);
+        box-shadow: 0 1px 3px rgba(28, 26, 22, 0.08);
+      }
+
+      .board-scroll { overflow-x: auto; }
+
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.9rem;
+        table-layout: fixed;
       }
-      th, td {
+
+      thead {
+        background: var(--barn);
+      }
+
+      th {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--straw);
         text-align: left;
-        padding: 0.4rem 0.5rem;
-        border-bottom: 1px solid #ddd;
+        padding: 0.65rem 0.85rem;
+        white-space: nowrap;
       }
-      h1, h2 { line-height: 1.2; }
+
+      td {
+        text-align: left;
+        padding: 0.55rem 0.85rem;
+        border-bottom: 1px solid var(--iron-light);
+        font-size: 0.95rem;
+      }
+
+      tbody tr:nth-child(even) { background: rgba(91, 86, 74, 0.06); }
+      tbody tr:last-child td { border-bottom: none; }
+
+      td.num, th.num {
+        font-family: var(--font-data);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      .eyebrow {
+        font-family: var(--font-data);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--rust);
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+        display: block;
+      }
+
+      .btn {
+        display: inline-block;
+        font-family: var(--font-body);
+        font-weight: 600;
+        background: var(--rust);
+        color: var(--paper-raised);
+        padding: 0.7rem 1.4rem;
+        border-radius: 4px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+      }
+      .btn:hover { background: var(--barn); color: var(--paper-raised); }
+
+      @media (max-width: 480px) {
+        th, td { padding: 0.5rem 0.6rem; font-size: 0.85rem; }
+      }
     </style>
   </body>
 </html>

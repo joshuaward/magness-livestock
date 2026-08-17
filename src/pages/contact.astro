@@ -9,26 +9,76 @@ const info = await getBusinessInfo();
   title="Contact Us | Magness Livestock"
   description="Phone, fax, and staff contact information for Magness Livestock sale barn in Huron, South Dakota."
 >
-  <h1>Contact Information</h1>
-  <p><strong>Office:</strong> {info.office_phone}</p>
-  <p><strong>Toll-free:</strong> {info.toll_free_phone}</p>
-  <p><strong>Fax:</strong> {info.fax}</p>
-  <p><strong>Mailing Address:</strong> {info.mailing_address}</p>
-  <p><strong>Hay Auction Site:</strong> {info.hay_auction_address}</p>
+  <div class="contact-layout">
+    <div>
+      <span class="eyebrow">Get in touch</span>
+      <h1>Contact Information</h1>
+      <div class="info-card">
+        <p><strong>Office</strong><br /><a href={`tel:${info.office_phone}`}>{info.office_phone}</a></p>
+        <p><strong>Toll-free</strong><br /><a href={`tel:${info.toll_free_phone}`}>{info.toll_free_phone}</a></p>
+        <p><strong>Fax</strong><br />{info.fax}</p>
+        <p><strong>Mailing Address</strong><br />{info.mailing_address}</p>
+        <p><strong>Hay Auction Site</strong><br />{info.hay_auction_address}</p>
+      </div>
+    </div>
+    <div class="portrait" role="img" aria-label="Cattle at the fence line"></div>
+  </div>
 
-  <h2>Staff</h2>
-  <table>
-    <thead>
-      <tr><th>Name</th><th>Role</th><th>Phone</th></tr>
-    </thead>
-    <tbody>
-      {staff.map((person) => (
-        <tr>
-          <td>{person.name}</td>
-          <td>{person.role}</td>
-          <td>{person.phone}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <section>
+    <h2>Staff</h2>
+    <div class="board board-scroll">
+      <table>
+        <colgroup>
+          <col style="width: 35%;" />
+          <col style="width: 30%;" />
+          <col style="width: 35%;" />
+        </colgroup>
+        <thead>
+          <tr><th>Name</th><th>Role</th><th>Phone</th></tr>
+        </thead>
+        <tbody>
+          {staff.map((person) => (
+            <tr>
+              <td>{person.name}</td>
+              <td>{person.role}</td>
+              <td><a href={`tel:${person.phone}`}>{person.phone}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </BaseLayout>
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    padding-top: 1.5rem;
+  }
+
+  .info-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--iron-light);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1rem;
+  }
+  .info-card p { margin-bottom: 1rem; }
+  .info-card p:last-child { margin-bottom: 0; }
+  .info-card strong { font-family: var(--font-display); color: var(--barn); }
+
+  .portrait {
+    background-image: url('https://images.unsplash.com/photo-1670907787840-6c82a5a4cb9f?q=80&w=1200&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(28, 26, 22, 0.18);
+  }
+
+  @media (min-width: 800px) {
+    .contact-layout { grid-template-columns: 1.2fr 1fr; }
+  }
+</style>

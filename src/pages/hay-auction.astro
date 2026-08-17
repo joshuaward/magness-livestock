@@ -18,25 +18,32 @@ for (const r of results) {
   title="Hay Auction | Magness Livestock"
   description="Weekly hay auction results from Magness Livestock's hay auction site on East Hwy. 14, Huron, South Dakota."
 >
+  <div class="banner" role="img" aria-label="Golden hay bales in a harvested field"></div>
+
+  <span class="eyebrow">East Hwy. 14, Huron, SD</span>
   <h1>Hay Auction</h1>
-  <p>{info.hay_auction_address}</p>
-  <p>{info.hay_auction_terms}</p>
-  <p>{info.hay_auction_contact_note}</p>
+  <p class="intro">{info.hay_auction_terms}</p>
+  <p class="intro">{info.hay_auction_contact_note}</p>
 
   {dates.map((date) => (
     <section>
       <h2>{date}</h2>
-      <div style="overflow-x: auto;">
+      <div class="board board-scroll">
         <table>
+          <colgroup>
+            <col style="width: 20%;" />
+            <col style="width: 50%;" />
+            <col style="width: 30%;" />
+          </colgroup>
           <thead>
-            <tr><th>Qty</th><th>Type</th><th>Price</th></tr>
+            <tr><th class="num">Qty</th><th>Type</th><th class="num">Price</th></tr>
           </thead>
           <tbody>
             {byDate.get(date)!.map((r) => (
               <tr>
-                <td>{r.quantity} {r.quantityUnit}{r.quantity !== 1 ? 's' : ''}</td>
+                <td class="num">{r.quantity} {r.quantityUnit}{r.quantity !== 1 ? 's' : ''}</td>
                 <td>{r.hayType}</td>
-                <td>
+                <td class="num">
                   {r.priceLow === null && r.priceHigh === null
                     ? '—'
                     : r.priceLow === r.priceHigh
@@ -51,3 +58,18 @@ for (const r of results) {
     </section>
   ))}
 </BaseLayout>
+<style>
+  .banner {
+    margin: 1.5rem 0;
+    height: 200px;
+    border-radius: 8px;
+    background-image: url('https://images.unsplash.com/photo-1755851599294-2946024afc2b?q=80&w=1400&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 18px rgba(28, 26, 22, 0.18);
+  }
+  .intro { color: var(--iron); max-width: 40rem; }
+  @media (min-width: 800px) {
+    .banner { height: 280px; }
+  }
+</style>

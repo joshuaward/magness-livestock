@@ -5,7 +5,9 @@ import { getSaleReports, getSaleLots } from '../lib/saleReports';
 const reports = await getSaleReports();
 const lots = await getSaleLots();
 
-const dates = [...new Set([...reports.map((r) => r.saleDate), ...lots.map((l) => l.saleDate)])].sort().reverse();
+const dates = [...new Set([...reports.map((r) => r.saleDate), ...lots.map((l) => l.saleDate)])]
+  .sort()
+  .reverse();
 
 const reportsByDate = new Map<string, typeof reports>();
 for (const r of reports) {
@@ -25,30 +27,55 @@ for (const l of lots) {
   title="Sale Reports | Magness Livestock"
   description="Weekly cattle sale price results from Magness Livestock in Huron, South Dakota, by category and by lot."
 >
+  <span class="eyebrow">Market report</span>
   <h1>Sale Reports</h1>
+  <p class="intro">Prices by category from each weekly sale, most recent first. Individual feeder-lot results follow where available.</p>
+
   {dates.map((date) => (
     <section>
       <h2>{date}</h2>
       {reportsByDate.has(date) && (
-        <ul>
-          {reportsByDate.get(date)!.map((r) => (
-            <li><strong>{r.category}:</strong> {r.priceDisplay} ({r.unit})</li>
-          ))}
-        </ul>
+        <div class="board board-scroll">
+          <table>
+            <colgroup>
+              <col style="width: 50%;" />
+              <col style="width: 30%;" />
+              <col style="width: 20%;" />
+            </colgroup>
+            <thead>
+              <tr><th>Category</th><th class="num">Price</th><th>Unit</th></tr>
+            </thead>
+            <tbody>
+              {reportsByDate.get(date)!.map((r) => (
+                <tr>
+                  <td>{r.category}</td>
+                  <td class="num">{r.priceDisplay}</td>
+                  <td>{r.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {lotsByDate.has(date) && (
-        <div style="overflow-x: auto;">
+        <div class="board board-scroll lots">
           <table>
+            <colgroup>
+              <col style="width: 20%;" />
+              <col style="width: 20%;" />
+              <col style="width: 35%;" />
+              <col style="width: 25%;" />
+            </colgroup>
             <thead>
-              <tr><th>Class</th><th>Weight</th><th>Color</th><th>Price</th></tr>
+              <tr><th>Class</th><th class="num">Weight</th><th>Color</th><th class="num">Price</th></tr>
             </thead>
             <tbody>
               {lotsByDate.get(date)!.map((l) => (
                 <tr>
                   <td>{l.lotClass}</td>
-                  <td>{l.weight ?? '—'}</td>
+                  <td class="num">{l.weight ?? '—'}</td>
                   <td>{l.color}</td>
-                  <td>{l.price ?? '—'}</td>
+                  <td class="num">{l.price ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -58,3 +85,7 @@ for (const l of lots) {
     </section>
   ))}
 </BaseLayout>
+<style>
+  .intro { color: var(--iron); max-width: 40rem; }
+  .lots { margin-top: 0.75rem; }
+</style>

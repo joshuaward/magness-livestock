@@ -1,11 +1,33 @@
 <footer class="site-footer">
-  <p>105 Custer Ave SE, Huron, SD 57350 &middot; 605-352-8759</p>
+  <div class="wrap">
+    <p class="brand">Magness Livestock</p>
+    <p>105 Custer Ave SE, Huron, SD 57350 &middot; 605-352-8759</p>
+    <p class="fine">Weekly cattle and hay auctions serving Beadle County and the surrounding area since the sale barn opened its gates.</p>
+  </div>
 </footer>
 <style>
   .site-footer {
-    padding: 1.5rem 1rem;
+    background: var(--barn-dark);
+    color: var(--iron-light);
+    margin-top: 3rem;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
     text-align: center;
-    color: #555;
-    font-size: 0.9rem;
+  }
+  .brand {
+    font-family: var(--font-display);
+    color: var(--straw);
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 0.3rem;
+  }
+  .fine {
+    font-size: 0.85rem;
+    color: rgba(216, 208, 189, 0.7);
+    max-width: 32rem;
+    margin: 0.75rem auto 0;
   }
 </style>

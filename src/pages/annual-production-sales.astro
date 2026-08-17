@@ -8,13 +8,29 @@ const sales = await getAnnualProductionSales();
   title="Annual Production Sales | Magness Livestock"
   description="Annual bull and heifer production sales hosted by outside ranches, listed by Magness Livestock in Huron, South Dakota."
 >
+  <span class="eyebrow">Hosted by area ranches</span>
   <h1>Annual Production Sales</h1>
-  <ul>
-    {sales.map((s) => (
-      <li>
-        <strong>{s.ranchName}</strong> — {s.offering} — {s.dateDisplay}
-        {s.time && `, ${s.time}`}
-      </li>
-    ))}
-  </ul>
+  <div class="board board-scroll">
+    <table>
+      <colgroup>
+        <col style="width: 28%;" />
+        <col style="width: 32%;" />
+        <col style="width: 25%;" />
+        <col style="width: 15%;" />
+      </colgroup>
+      <thead>
+        <tr><th>Ranch</th><th>Offering</th><th>Date</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {sales.map((s) => (
+          <tr>
+            <td>{s.ranchName}</td>
+            <td>{s.offering}</td>
+            <td>{s.dateDisplay}</td>
+            <td class="num">{s.time}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </BaseLayout>
