@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSaleReports, getSaleLots } from '../lib/saleReports';
+
+const reports = await getSaleReports();
+const lots = await getSaleLots();
+
+const dates = [...new Set(reports.map((r) => r.saleDate))].sort().reverse();
+
+const reportsByDate = new Map<string, typeof reports>();
+for (const r of reports) {
+  const existing = reportsByDate.get(r.saleDate) ?? [];
+  existing.push(r);
+  reportsByDate.set(r.saleDate, existing);
+}
+
+const lotsByDate = new Map<string, typeof lots>();
+for (const l of lots) {
+  const existing = lotsByDate.get(l.saleDate) ?? [];
+  existing.push(l);
+  lotsByDate.set(l.saleDate, existing);
+}
+---
+<BaseLayout
+  title="Sale Reports | Magness Livestock"
+  description="Weekly cattle sale price results from Magness Livestock in Huron, South Dakota, by category and by lot."
+>
+  <h1>Sale Reports</h1>
+  {dates.map((date) => (
+    <section>
+      <h2>{date}</h2>
+      {reportsByDate.has(date) && (
+        <ul>
+          {reportsByDate.get(date)!.map((r) => (
+            <li><strong>{r.category}:</strong> {r.priceDisplay} ({r.unit})</li>
+          ))}
+        </ul>
+      )}
+      {lotsByDate.has(date) && (
+        <table>
+          <thead>
+            <tr><th>Class</th><th>Weight</th><th>Color</th><th>Price</th></tr>
+          </thead>
+          <tbody>
+            {lotsByDate.get(date)!.map((l) => (
+              <tr>
+                <td>{l.lotClass}</td>
+                <td>{l.weight ?? '—'}</td>
+                <td>{l.color}</td>
+                <td>{l.price ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  ))}
+</BaseLayout>
