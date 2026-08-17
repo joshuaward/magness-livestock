@@ -1,5 +1,10 @@
 import { google } from 'googleapis';
+import { config } from 'dotenv';
 import { rowsToObjects } from './parse';
+
+// astro build populates process.env from .env automatically; astro dev does
+// not, so load it explicitly here to keep both modes working the same way.
+config();
 
 let cachedAuth: InstanceType<typeof google.auth.JWT> | null = null;
 
