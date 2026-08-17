@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joshuaward.github.io/magness-livestock/sitemap-index.xml

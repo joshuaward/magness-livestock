@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://YOUR_GITHUB_USERNAME.github.io',
+  site: 'https://joshuaward.github.io',
   base: '/magness-livestock',
   integrations: [sitemap()],
 });
