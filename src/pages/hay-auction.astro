@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getHayResults } from '../lib/hayAuction';
+import { getBusinessInfo } from '../lib/contact';
+
+const results = await getHayResults();
+const info = await getBusinessInfo();
+
+const dates = [...new Set(results.map((r) => r.saleDate))].sort().reverse();
+const byDate = new Map<string, typeof results>();
+for (const r of results) {
+  const existing = byDate.get(r.saleDate) ?? [];
+  existing.push(r);
+  byDate.set(r.saleDate, existing);
+}
+---
+<BaseLayout
+  title="Hay Auction | Magness Livestock"
+  description="Weekly hay auction results from Magness Livestock's hay auction site on East Hwy. 14, Huron, South Dakota."
+>
+  <h1>Hay Auction</h1>
+  <p>{info.hay_auction_address}</p>
+  <p>{info.hay_auction_terms}</p>
+  <p>{info.hay_auction_contact_note}</p>
+
+  {dates.map((date) => (
+    <section>
+      <h2>{date}</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr><th>Qty</th><th>Type</th><th>Price</th></tr>
+          </thead>
+          <tbody>
+            {byDate.get(date)!.map((r) => (
+              <tr>
+                <td>{r.quantity} {r.quantityUnit}{r.quantity !== 1 ? 's' : ''}</td>
+                <td>{r.hayType}</td>
+                <td>
+                  {r.priceLow === r.priceHigh
+                    ? `$${r.priceHigh}/${r.priceUnit}`
+                    : `$${r.priceLow}-$${r.priceHigh}/${r.priceUnit}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</BaseLayout>
