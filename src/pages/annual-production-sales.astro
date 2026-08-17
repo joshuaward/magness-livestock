@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAnnualProductionSales } from '../lib/schedule';
+
+const sales = await getAnnualProductionSales();
+---
+<BaseLayout
+  title="Annual Production Sales | Magness Livestock"
+  description="Annual bull and heifer production sales hosted by outside ranches, listed by Magness Livestock in Huron, South Dakota."
+>
+  <h1>Annual Production Sales</h1>
+  <ul>
+    {sales.map((s) => (
+      <li>
+        <strong>{s.ranchName}</strong> — {s.offering} — {s.dateDisplay}
+        {s.time && `, ${s.time}`}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSaleSchedule, getConsignmentLots } from '../lib/schedule';
+
+const schedule = await getSaleSchedule();
+const lots = await getConsignmentLots();
+
+const upcoming = schedule.filter((s) => s.saleDate);
+---
+<BaseLayout
+  title="Consignments | Magness Livestock"
+  description="Upcoming sale dates and consignor listings at Magness Livestock in Huron, South Dakota."
+>
+  <h1>Consignments</h1>
+
+  <h2>Upcoming Sales</h2>
+  <ul>
+    {upcoming.map((s) => (
+      <li><strong>{s.saleName}</strong> — {s.saleDate}</li>
+    ))}
+  </ul>
+
+  {lots.length > 0 && (
+    <>
+      <h2>Consignor Listings</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr><th>Sale Date</th><th>From</th><th>Head</th><th>Class</th><th>Color</th><th>Weight</th></tr>
+          </thead>
+          <tbody>
+            {lots.map((l) => (
+              <tr>
+                <td>{l.saleDate}</td>
+                <td>{l.consignorLocation}</td>
+                <td>{l.headCount}</td>
+                <td>{l.lotClass}</td>
+                <td>{l.color}</td>
+                <td>{l.weightRange}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+</BaseLayout>
