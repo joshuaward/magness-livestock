@@ -37,21 +37,23 @@ for (const l of lots) {
         </ul>
       )}
       {lotsByDate.has(date) && (
-        <table>
-          <thead>
-            <tr><th>Class</th><th>Weight</th><th>Color</th><th>Price</th></tr>
-          </thead>
-          <tbody>
-            {lotsByDate.get(date)!.map((l) => (
-              <tr>
-                <td>{l.lotClass}</td>
-                <td>{l.weight ?? '—'}</td>
-                <td>{l.color}</td>
-                <td>{l.price ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr><th>Class</th><th>Weight</th><th>Color</th><th>Price</th></tr>
+            </thead>
+            <tbody>
+              {lotsByDate.get(date)!.map((l) => (
+                <tr>
+                  <td>{l.lotClass}</td>
+                  <td>{l.weight ?? '—'}</td>
+                  <td>{l.color}</td>
+                  <td>{l.price ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   ))}
