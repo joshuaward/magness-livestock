@@ -8,6 +8,9 @@ const links = [
   { href: `${base}annual-production-sales`, label: 'Production Sales' },
   { href: `${base}contact`, label: 'Contact' },
 ];
+
+const normalize = (path: string) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
+const currentPath = normalize(Astro.url.pathname);
 ---
 <header class="site-nav">
   <div class="bar">
@@ -23,9 +26,16 @@ const links = [
     </label>
     <nav class="links" aria-label="Primary">
       <ul>
-        {links.map((link) => (
-          <li><a href={link.href}>{link.label}</a></li>
-        ))}
+        {links.map((link) => {
+          const isActive = normalize(link.href) === currentPath;
+          return (
+            <li>
+              <a href={link.href} class={isActive ? 'active' : undefined} aria-current={isActive ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   </div>
@@ -110,7 +120,7 @@ const links = [
     padding: 0.4rem 0.15rem;
     border-bottom: 2px solid transparent;
   }
-  .links a:hover { border-bottom-color: var(--straw); color: var(--paper-raised); }
+  .links a:hover, .links a.active { border-bottom-color: var(--straw); color: var(--paper-raised); }
 
   @media (max-width: 767px) {
     .hamburger { display: flex; }
