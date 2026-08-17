@@ -37,9 +37,11 @@ for (const r of results) {
                 <td>{r.quantity} {r.quantityUnit}{r.quantity !== 1 ? 's' : ''}</td>
                 <td>{r.hayType}</td>
                 <td>
-                  {r.priceLow === r.priceHigh
-                    ? `$${r.priceHigh}/${r.priceUnit}`
-                    : `$${r.priceLow}-$${r.priceHigh}/${r.priceUnit}`}
+                  {r.priceLow === null && r.priceHigh === null
+                    ? '—'
+                    : r.priceLow === r.priceHigh
+                      ? `$${r.priceHigh}/${r.priceUnit}`
+                      : `$${r.priceLow ?? '—'}-$${r.priceHigh ?? '—'}/${r.priceUnit}`}
                 </td>
               </tr>
             ))}

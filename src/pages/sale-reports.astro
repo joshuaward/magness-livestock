@@ -5,7 +5,7 @@ import { getSaleReports, getSaleLots } from '../lib/saleReports';
 const reports = await getSaleReports();
 const lots = await getSaleLots();
 
-const dates = [...new Set(reports.map((r) => r.saleDate))].sort().reverse();
+const dates = [...new Set([...reports.map((r) => r.saleDate), ...lots.map((l) => l.saleDate)])].sort().reverse();
 
 const reportsByDate = new Map<string, typeof reports>();
 for (const r of reports) {
