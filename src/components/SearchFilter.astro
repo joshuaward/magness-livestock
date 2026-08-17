@@ -3,11 +3,17 @@ interface Props {
   searchPlaceholder?: string;
   showDateRange?: boolean;
   showClassFilter?: boolean;
+  pageSize?: number;
 }
 
-const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter = false } = Astro.props;
+const {
+  searchPlaceholder = 'Search…',
+  showDateRange = true,
+  showClassFilter = false,
+  pageSize = 10,
+} = Astro.props;
 ---
-<div class="filter-bar" data-filter-bar>
+<div class="filter-bar" data-filter-bar data-page-size={pageSize}>
   <div class="filter-row">
     <label class="field search-field">
       <span class="field-label">Search</span>
@@ -38,11 +44,29 @@ const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter =
     <button type="button" class="clear-btn" data-filter-clear>Clear</button>
   </div>
   <p class="filter-count" data-filter-count aria-live="polite"></p>
+  <div class="pager" data-pager hidden>
+    <button type="button" data-pager-prev>&larr; Newer</button>
+    <span data-pager-label></span>
+    <button type="button" data-pager-next>Older &rarr;</button>
+  </div>
 </div>
 
 <script>
+  function buildPager(): HTMLElement {
+    const pager = document.createElement('div');
+    pager.className = 'pager';
+    pager.setAttribute('data-pager', '');
+    pager.hidden = true;
+    pager.innerHTML =
+      '<button type="button" data-pager-prev>&larr; Newer</button>' +
+      '<span data-pager-label></span>' +
+      '<button type="button" data-pager-next>Older &rarr;</button>';
+    return pager;
+  }
+
   function initFilterBar(bar: HTMLElement) {
     const root = bar.closest('main') ?? document.body;
+    const pageSize = Number(bar.dataset.pageSize ?? '10') || 10;
     const searchInput = bar.querySelector<HTMLInputElement>('[data-filter-search]');
     const classSelect = bar.querySelector<HTMLSelectElement>('[data-filter-class]');
     const fromInput = bar.querySelector<HTMLInputElement>('[data-filter-from]');
@@ -51,14 +75,36 @@ const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter =
     const countEl = bar.querySelector<HTMLElement>('[data-filter-count]');
     const sections = Array.from(root.querySelectorAll<HTMLElement>('section[data-date]'));
 
-    function apply() {
+    // Bottom pager, mirroring the one built into the filter bar, so long
+    // result pages don't force a scroll back to the top just to page on.
+    const topPager = bar.querySelector<HTMLElement>('[data-pager]');
+    let bottomPager: HTMLElement | null = null;
+    if (sections.length > 0) {
+      bottomPager = buildPager();
+      sections[sections.length - 1].after(bottomPager);
+    }
+    const pagers = [topPager, bottomPager].filter((p): p is HTMLElement => p !== null);
+
+    let currentPage = 1;
+
+    function goToPage(page: number) {
+      currentPage = page;
+      apply(false);
+      bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    for (const pager of pagers) {
+      pager.querySelector('[data-pager-prev]')?.addEventListener('click', () => goToPage(currentPage - 1));
+      pager.querySelector('[data-pager-next]')?.addEventListener('click', () => goToPage(currentPage + 1));
+    }
+
+    function apply(resetPage = true) {
       const q = (searchInput?.value ?? '').trim().toLowerCase();
       const cls = classSelect?.value ?? '';
       const from = fromInput?.value ?? '';
       const to = toInput?.value ?? '';
-      let visibleRows = 0;
-      let visibleSections = 0;
 
+      const matched: HTMLElement[] = [];
       for (const section of sections) {
         const date = section.getAttribute('data-date') ?? '';
         const inRange = (!from || date >= from) && (!to || date <= to);
@@ -72,37 +118,57 @@ const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter =
           const matchesClass = !cls || rowClass === cls;
           const show = inRange && matchesQuery && matchesClass;
           row.hidden = !show;
-          if (show) {
-            sectionHasVisible = true;
-            visibleRows++;
-          }
+          if (show) sectionHasVisible = true;
         }
 
-        section.hidden = !inRange || !sectionHasVisible;
-        if (!section.hidden) visibleSections++;
+        if (inRange && sectionHasVisible) matched.push(section);
+      }
+
+      if (resetPage) currentPage = 1;
+      const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+      currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+
+      const start = (currentPage - 1) * pageSize;
+      const pageSet = new Set(matched.slice(start, start + pageSize));
+
+      let visibleRows = 0;
+      for (const section of sections) {
+        const onPage = pageSet.has(section);
+        section.hidden = !onPage;
+        if (onPage) visibleRows += section.querySelectorAll('tbody tr:not([hidden])').length;
       }
 
       if (countEl) {
         countEl.textContent =
-          visibleRows === 0
+          matched.length === 0
             ? 'No results — try a different search, class, or date range.'
-            : `Showing ${visibleRows} result${visibleRows === 1 ? '' : 's'} across ${visibleSections} sale date${visibleSections === 1 ? '' : 's'}.`;
+            : `Showing ${visibleRows} result${visibleRows === 1 ? '' : 's'} across ${matched.length} sale date${matched.length === 1 ? '' : 's'} — page ${currentPage} of ${totalPages}.`;
+      }
+
+      for (const pager of pagers) {
+        pager.hidden = matched.length <= pageSize;
+        const prevBtn = pager.querySelector<HTMLButtonElement>('[data-pager-prev]');
+        const nextBtn = pager.querySelector<HTMLButtonElement>('[data-pager-next]');
+        const label = pager.querySelector<HTMLElement>('[data-pager-label]');
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+        if (label) label.textContent = `Page ${currentPage} of ${totalPages}`;
       }
     }
 
-    searchInput?.addEventListener('input', apply);
-    classSelect?.addEventListener('change', apply);
-    fromInput?.addEventListener('change', apply);
-    toInput?.addEventListener('change', apply);
+    searchInput?.addEventListener('input', () => apply(true));
+    classSelect?.addEventListener('change', () => apply(true));
+    fromInput?.addEventListener('change', () => apply(true));
+    toInput?.addEventListener('change', () => apply(true));
     clearBtn?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
       if (classSelect) classSelect.value = '';
       if (fromInput) fromInput.value = '';
       if (toInput) toInput.value = '';
-      apply();
+      apply(true);
     });
 
-    apply();
+    apply(true);
   }
 
   document.querySelectorAll<HTMLElement>('[data-filter-bar]').forEach(initFilterBar);
@@ -170,4 +236,34 @@ const { searchPlaceholder = 'Search…', showDateRange = true, showClassFilter =
     font-size: 0.85rem;
     color: var(--iron);
   }
+</style>
+
+<style is:global>
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1rem 0;
+    font-family: var(--font-data);
+    font-size: 0.85rem;
+    color: var(--iron);
+  }
+  .pager button {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: var(--barn);
+    color: var(--paper-raised);
+    border: none;
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+  .pager button:disabled {
+    background: var(--iron-light);
+    color: var(--iron);
+    cursor: not-allowed;
+  }
+  .pager button:not(:disabled):hover { background: var(--rust); }
 </style>

@@ -26,7 +26,7 @@ for (const r of results) {
   <p class="intro">{info.hay_auction_terms}</p>
   <p class="intro">{info.hay_auction_contact_note}</p>
 
-  <SearchFilter searchPlaceholder="Search hay type, e.g. alfalfa" />
+  <SearchFilter searchPlaceholder="Search hay type, e.g. alfalfa" pageSize={12} />
 
   {dates.map((date) => (
     <section data-date={date}>
