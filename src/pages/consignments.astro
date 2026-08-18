@@ -1,18 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSaleSchedule, getConsignmentLots } from '../lib/schedule';
+import { getBusinessInfo } from '../lib/contact';
+import { buildSaleEventSchemas } from '../lib/seo';
 
 const schedule = await getSaleSchedule();
 const lots = await getConsignmentLots();
+const info = await getBusinessInfo();
 
 const upcoming = schedule.filter((s) => s.saleDate);
 const upcomingHaveNotes = upcoming.some((s) => s.notes.trim() !== '');
 const lotsHaveNotes = lots.some((l) => l.notes.trim() !== '');
+
+const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const eventSchemas = buildSaleEventSchemas(upcoming, info, siteUrl);
 ---
 <BaseLayout
   title="Consignments | Magness Livestock"
   description="Upcoming sale dates and consignor listings at Magness Livestock in Huron, South Dakota."
+  structuredData={eventSchemas}
 >
+  <div class="banner" role="img" aria-label="Cattle penned together ahead of a sale"></div>
+
   <span class="eyebrow">Bring stock, or see what's coming</span>
   <h1>Consignments</h1>
 
@@ -87,3 +96,17 @@ const lotsHaveNotes = lots.some((l) => l.notes.trim() !== '');
     </section>
   )}
 </BaseLayout>
+<style>
+  .banner {
+    margin: 1.5rem 0;
+    height: 200px;
+    border-radius: 8px;
+    background-image: url('https://images.unsplash.com/photo-1774448310824-c5f6c2a05a53?q=80&w=1400&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 18px rgba(28, 26, 22, 0.18);
+  }
+  @media (min-width: 800px) {
+    .banner { height: 280px; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSaleSchedule } from '../lib/schedule';
 import { getBusinessInfo } from '../lib/contact';
+import { buildSaleEventSchemas } from '../lib/seo';
 
 const schedule = await getSaleSchedule();
 const info = await getBusinessInfo();
@@ -11,10 +12,14 @@ const recurring = schedule.filter((s) => s.recurrence);
 const upcoming = schedule.filter((s) => s.saleDate);
 const recurringHaveNotes = recurring.some((s) => s.notes.trim() !== '');
 const upcomingHaveNotes = upcoming.some((s) => s.notes.trim() !== '');
+
+const siteUrl = new URL(base, Astro.site).href;
+const eventSchemas = buildSaleEventSchemas(upcoming, info, siteUrl);
 ---
 <BaseLayout
   title="Magness Livestock | Huron, SD Cattle & Hay Auction"
   description="Weekly cattle and hay auctions at Magness Livestock in Huron, South Dakota. Sale times, prices, and consignment listings."
+  structuredData={eventSchemas}
 >
   <section class="hero">
     <div class="hero-copy">

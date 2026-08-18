@@ -1,13 +1,22 @@
 ---
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
+import { getBusinessInfo } from '../lib/contact';
+import { buildLocalBusinessSchema } from '../lib/seo';
 
 interface Props {
   title: string;
   description: string;
+  ogImage?: string;
+  structuredData?: object[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, ogImage, structuredData = [] } = Astro.props;
+const info = await getBusinessInfo();
+const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const localBusinessSchema = buildLocalBusinessSchema(info, siteUrl);
+const defaultOgImage = 'https://images.unsplash.com/reserve/tv3te4tNQsugPmYU4Aj7_KS_CattleFence.jpg?q=80&w=1200&auto=format&fit=crop';
 ---
 <!doctype html>
 <html lang="en">
@@ -17,12 +26,35 @@ const { title, description } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={Astro.url.href} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Magness Livestock" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={ogImage ?? defaultOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage ?? defaultOgImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+    {structuredData.map((entry) => <script type="application/ld+json" set:html={JSON.stringify(entry)} />)}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,500;0,700;1,500;1,600&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700;800&family=Public+Sans:wght@400;500;600&family=Cormorant+Garamond:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('magness-theme');
+          if (saved) document.documentElement.setAttribute('data-site-theme', saved);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <Nav />
@@ -30,8 +62,27 @@ const { title, description } = Astro.props;
       <slot />
     </main>
     <Footer />
+    <ThemeSwitcher />
     <style is:global>
+      /* Prairie Gold — navy + brass, banker's-office ranch brand — the site default */
       :root {
+        --ink: #1c2b3a;
+        --paper: #f8f3e6;
+        --paper-raised: #f1ead6;
+        --barn: #1c2b3a;
+        --barn-dark: #101923;
+        --rust: #a67c27;
+        --straw: #c96a4c;
+        --iron: #4a5b6d;
+        --iron-light: #d8cba9;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --font-display-style: normal;
+        --font-body: 'Public Sans', system-ui, sans-serif;
+        --font-data: 'IBM Plex Mono', 'Courier New', monospace;
+      }
+
+      /* Homestead — the original barn green + rust palette, kept as an alternate */
+      :root[data-site-theme='homestead'] {
         --ink: #1c1a16;
         --paper: #efe9dc;
         --paper-raised: #f7f3ea;
@@ -42,6 +93,41 @@ const { title, description } = Astro.props;
         --iron: #5b564a;
         --iron-light: #d8d0bd;
         --font-display: 'Zilla Slab', Georgia, serif;
+        --font-display-style: normal;
+        --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+        --font-data: 'IBM Plex Mono', 'Courier New', monospace;
+      }
+
+      /* Field Ledger — emerald + graphite, italic serif (matches the Ledgr app's palette) */
+      :root[data-site-theme='field'] {
+        --ink: #0a0a0f;
+        --paper: #ffffff;
+        --paper-raised: #f4f4f6;
+        --barn: #14141a;
+        --barn-dark: #000000;
+        --rust: #059669;
+        --straw: #b08d57;
+        --iron: #3a3a4a;
+        --iron-light: #d0d0dc;
+        --font-display: 'Fraunces', Georgia, serif;
+        --font-display-style: italic;
+        --font-body: 'Manrope', system-ui, sans-serif;
+        --font-data: 'JetBrains Mono', 'SF Mono', monospace;
+      }
+
+      /* Saddle Leather — chocolate + copper, tack-room boutique */
+      :root[data-site-theme='saddle'] {
+        --ink: #2e2015;
+        --paper: #efe4d3;
+        --paper-raised: #e6d8c0;
+        --barn: #3a2a1c;
+        --barn-dark: #241a12;
+        --rust: #a55b31;
+        --straw: #8a9c5f;
+        --iron: #6b5540;
+        --iron-light: #cdb996;
+        --font-display: 'Cormorant Garamond', Georgia, serif;
+        --font-display-style: normal;
         --font-body: 'IBM Plex Sans', system-ui, sans-serif;
         --font-data: 'IBM Plex Mono', 'Courier New', monospace;
       }
@@ -66,6 +152,7 @@ const { title, description } = Astro.props;
 
       h1, h2, h3 {
         font-family: var(--font-display);
+        font-style: var(--font-display-style);
         font-weight: 700;
         line-height: 1.15;
         margin: 0 0 0.6em;

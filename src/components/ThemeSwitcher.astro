@@ -1,0 +1,165 @@
+---
+const themes = [
+  { id: 'prairie', label: 'Prairie Gold', dot: '#a67c27' },
+  { id: 'homestead', label: 'Homestead', dot: '#2b3a2e' },
+  { id: 'field', label: 'Field Ledger', dot: '#059669' },
+  { id: 'saddle', label: 'Saddle Leather', dot: '#a55b31' },
+];
+---
+<div class="theme-switcher" id="theme-switcher">
+  <div class="theme-menu" id="theme-menu" role="menu" aria-label="Site theme" hidden>
+    <p class="theme-menu-title">Theme</p>
+    {themes.map((t) => (
+      <button type="button" class="theme-option" data-theme-id={t.id} role="menuitemradio" aria-checked="false">
+        <span class="theme-dot" style={`background:${t.dot}`}></span>
+        {t.label}
+      </button>
+    ))}
+  </div>
+  <button type="button" class="theme-fab" id="theme-fab" aria-haspopup="true" aria-expanded="false" aria-label="Change site theme">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="9" r="2.6"></circle>
+      <circle cx="16" cy="9" r="2.6"></circle>
+      <circle cx="12" cy="16.5" r="2.6"></circle>
+    </svg>
+  </button>
+</div>
+<style>
+  .theme-switcher {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .theme-fab {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    border: none;
+    background: var(--barn);
+    color: var(--straw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .theme-fab:hover { transform: scale(1.06); }
+  .theme-fab:focus-visible { outline: 3px solid var(--straw); outline-offset: 3px; }
+
+  .theme-menu {
+    background: var(--paper-raised);
+    border: 1px solid var(--iron-light);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    padding: 0.6rem;
+    min-width: 190px;
+  }
+
+  .theme-menu-title {
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--iron);
+    margin: 0.15rem 0.5rem 0.5rem;
+  }
+
+  .theme-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.5rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .theme-option:hover { background: rgba(91, 86, 74, 0.1); }
+  .theme-option:focus-visible { outline: 2px solid var(--straw); outline-offset: -2px; }
+  .theme-option.active { font-weight: 600; }
+  .theme-option.active .theme-dot { box-shadow: 0 0 0 3px var(--paper-raised), 0 0 0 4.5px var(--rust); }
+
+  .theme-dot {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-fab { transition: none; }
+  }
+</style>
+<script>
+  const STORAGE_KEY = 'magness-theme';
+  const root = document.documentElement;
+  const switcher = document.getElementById('theme-switcher');
+  const fab = document.getElementById('theme-fab');
+  const menu = document.getElementById('theme-menu');
+  const options = document.querySelectorAll<HTMLButtonElement>('.theme-option');
+
+  function currentTheme(): string {
+    return root.getAttribute('data-site-theme') || 'prairie';
+  }
+
+  function syncActive() {
+    const active = currentTheme();
+    options.forEach((btn) => {
+      const isActive = btn.dataset.themeId === active;
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+      btn.classList.toggle('active', isActive);
+    });
+  }
+
+  function openMenu() {
+    menu.hidden = false;
+    fab?.setAttribute('aria-expanded', 'true');
+    syncActive();
+  }
+
+  function closeMenu() {
+    menu.hidden = true;
+    fab?.setAttribute('aria-expanded', 'false');
+  }
+
+  fab?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (menu.hidden) openMenu();
+    else closeMenu();
+  });
+
+  options.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.themeId || 'prairie';
+      root.setAttribute('data-site-theme', id);
+      try {
+        localStorage.setItem(STORAGE_KEY, id);
+      } catch (e) {}
+      syncActive();
+      closeMenu();
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && switcher && !switcher.contains(e.target as Node)) closeMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  syncActive();
+</script>

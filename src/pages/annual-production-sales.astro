@@ -9,6 +9,8 @@ const salesHaveNotes = sales.some((s) => s.notes.trim() !== '');
   title="Annual Production Sales | Magness Livestock"
   description="Annual bull and heifer production sales hosted by outside ranches, listed by Magness Livestock in Huron, South Dakota."
 >
+  <div class="banner" role="img" aria-label="Bull raised for an annual production sale"></div>
+
   <span class="eyebrow">Hosted by area ranches</span>
   <h1>Annual Production Sales</h1>
   <div class="board board-scroll">
@@ -40,3 +42,17 @@ const salesHaveNotes = sales.some((s) => s.notes.trim() !== '');
     </table>
   </div>
 </BaseLayout>
+<style>
+  .banner {
+    margin: 1.5rem 0;
+    height: 200px;
+    border-radius: 8px;
+    background-image: url('https://images.unsplash.com/photo-1439434768192-c60615c1b3c8?q=80&w=1400&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 4px 18px rgba(28, 26, 22, 0.18);
+  }
+  @media (min-width: 800px) {
+    .banner { height: 280px; }
+  }
+</style>
